@@ -1,0 +1,12 @@
+// use prisma-8
+
+model Task {
+  id         Uuid     @id @default(sql`gen_random_uuid()`)
+  ownerLogin String
+  title      String
+  done       Boolean  @default(false)
+  runId      String
+  createdAt  DateTime @default(now())
+
+  @@index([ownerLogin, runId])
+}

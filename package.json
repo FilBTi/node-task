@@ -1,0 +1,56 @@
+{
+  "name": "node-task",
+  "version": "0.0.1",
+  "description": "project for lesson",
+  "main": "src/index.ts",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "tsx watch src/index.js",
+    "start": "tsx src/index.ts",
+    "format": "prettier --write .",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "postinstall": "prisma skills sync || exit 0",
+    "contract:emit": "prisma contract emit",
+    "db:init": "prisma db init",
+    "db:status": "prisma migration status",
+    "seed:manual": "tsx src/scripts/create-manual-task.ts",
+    "prestart": "tsx src/scripts/prestart.ts",
+    "deploy:check": "tsx src/scripts/check-deploy.ts"
+  },
+  "author": "filf",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/orm-family-sql": "^8.0.0-rc.28",
+    "@prisma/orm-framework": "^8.0.0-rc.28",
+    "@prisma/orm-postgres": "^8.0.0-rc.28",
+    "@prisma/orm-target-postgres": "^8.0.0-rc.28",
+    "@prisma/orm-toolchain": "^8.0.0-rc.28",
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "temporal-polyfill": "^1.0.9"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@vitest/eslint-plugin": "^1.6.28",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "eslint-plugin-unicorn": "^80.0.0",
+    "prettier": "^3.10.2",
+    "prisma": "^8.0.0-rc.42",
+    "ts7": "npm:typescript@^7.0.2",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.0",
+    "typescript-eslint": "^8.75.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

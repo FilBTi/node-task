@@ -2,6 +2,7 @@
 
 ## Размещение БД и деплой
 
+Прод: <https://practitask.ru/> (HTTPS, nginx + systemd, база — Supabase).
 Анализ площадок (Helios, Timeweb Cloud, Supabase, MongoDB Atlas), организация
 проверяемого доступа к таблице `public."Task"` и шаги деплоя — в
 [`docs/deployment.md`](docs/deployment.md).
@@ -132,9 +133,53 @@ npm start                  # prestart проверит конфигурацию,
 
 `prestart` не подключается к БД: если база лежит, сервер всё равно поднимется,
 а `GET /health` вернёт `503` с `{"status":"error","db":"down"}`.
-
+```bash
 curl -i http://localhost:3000/login/
 curl -i -H 'Authorization: Bearer dev-token-1' http://localhost:3000/api/author/
 curl -i -H 'Authorization: Bearer dev-token-1' -H 'Content-Type: application/json' \
      -d '{"title":"Купить хлеб","runId":"run-42"}' http://localhost:3000/api/tasks/
 ```
+
+## Версии окружения
+
+| Компонент | Версия |
+| --- | --- |
+| Node.js | >= 20 (проверено на 24.19.0) |
+| PostgreSQL | 17.12 (Supabase, managed) |
+| Prisma 8 (`@prisma/orm-postgres`) | 8.0.0-rc.28 |
+| Express | 5.x |
+| `tsx` | 4.23 |
+
+## Развёртывание
+
+Прод: <https://practitask.ru/> — VPS, nginx как reverse-proxy, HTTPS через
+`certbot`, запуск под systemd; наружу открыты только 80/443. База — Supabase,
+**session pooler, порт 5432, `sslmode=require`**; прямое подключение
+`db.<ref>.supabase.co` (IPv6-only) и transaction pooler (6543) не используются.
+
+Секреты хранятся только на сервере (`/etc/node-task/env`, права 600) и в
+локальном `.env` (в `.gitignore`); в репозитории только `.env.example`.
+
+| Переменная | Назначение |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL, session pooler 5432, `?sslmode=require` |
+| `API_TOKENS` | допустимые токены через запятую |
+| `MOODLE_LOGIN` | логин Moodle -> `ownerLogin` |
+| `MOODLE_FULL_NAME` | ФИО -> `GET /api/author/` |
+
+Деплой на чистую машину:
+
+```bash
+git clone https://github.com/FilBTi/node-task.git && cd node-task
+npm ci --include=dev
+npm run contract:emit
+npx prisma db init
+npm run seed:manual
+npm run deploy:check
+npm start
+```
+
+Проверяющему выдаётся отдельная роль `task_reviewer` с правами только DML на
+`public."Task"` (`src/prisma/reviewer-access.sql`); подключение — session pooler,
+порт 5432, `sslmode=require`. Токены и пароли передаются лично, в репозиторий и
+форум не публикуются. Подробнее — [`docs/deployment.md`](docs/deployment.md).

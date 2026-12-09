@@ -11,8 +11,31 @@ import { getAuthor } from '../services/author-service.ts';
 
 const problems: string[] = [];
 
-if (!(process.env['DATABASE_URL'] ?? '').trim()) {
+
+let databaseUrl = (process.env['DATABASE_URL'] ?? '').trim();
+if (databaseUrl.length >= 2 && (databaseUrl[0] === '"' || databaseUrl[0] === "'") && databaseUrl.at(-1) === databaseUrl[0]) {
+  databaseUrl = databaseUrl.slice(1, -1).trim();
+}
+if (!databaseUrl) {
   problems.push('DATABASE_URL не задан');
+} else if (!/^postgres(ql)?:\/\//i.test(databaseUrl)) {
+  problems.push(
+    `DATABASE_URL не похож на строку подключения: значение начинается с «${databaseUrl.slice(0, 24)}…», а нужно postgresql://… (в Environment должна лежать сама строка, а не ссылка на переменную)`,
+  );
+} else {
+  try {
+    const parsed = new URL(databaseUrl);
+    if (!parsed.password) {
+      problems.push('DATABASE_URL без пароля пользователя БД');
+    }
+    console.log(
+      `[prestart] БД: ${parsed.hostname}:${parsed.port || 5432}${parsed.pathname} sslmode=${parsed.searchParams.get('sslmode') ?? '—'}`,
+    );
+  } catch {
+    problems.push(
+      'DATABASE_URL не разбирается как URL: вероятно, спецсимволы в пароле (@, /, :, #) не закодированы',
+    );
+  }
 }
 
 const tokenCount = (process.env['API_TOKENS'] ?? '')

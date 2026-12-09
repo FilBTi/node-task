@@ -14,9 +14,6 @@ function fail(response: Response, error: unknown): void {
   response.status(503).json({ error: 'сведения об авторе недоступны' });
 }
 
-/**
-GET /api/author/ — сведения об авторе из конфигурации профиля Moodle.
-*/
 router.get('/', (_request, response) => {
   try {
     const author = getAuthor();

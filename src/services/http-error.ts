@@ -1,6 +1,5 @@
 import type { Response } from 'express';
 
-
 export class HttpError extends Error {
   readonly status: number;
 
@@ -21,12 +20,10 @@ export const notFound = (message = 'дело не найдено'): HttpError =>
 export const serviceUnavailable = (message = 'ошибка базы данных'): HttpError =>
   new HttpError(503, message);
 
-
 function isDatabaseError(error: unknown): boolean {
   const name = (error as { name?: unknown } | null)?.name;
   return typeof name === 'string' && /^Sql\w*Error$/.test(name);
 }
-
 
 function isInfrastructureSqlState(error: unknown): boolean {
   const state = (error as { cause?: { code?: unknown } } | null)?.cause?.code;

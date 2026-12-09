@@ -4,6 +4,8 @@
 
 Запуск:  npm run deploy:check
 */
+import 'dotenv/config';
+
 import { database } from '../prisma/database.ts';
 import { getAuthor } from '../services/author-service.ts';
 

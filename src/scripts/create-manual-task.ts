@@ -5,6 +5,8 @@
 Запуск:  npm run seed:manual
 Идемпотентно: повторный запуск не создаёт дубликат.
 */
+import 'dotenv/config';
+
 import { database } from '../prisma/database.ts';
 import { getAuthor } from '../services/author-service.ts';
 import { ensureManualTask } from '../services/task-service.ts';

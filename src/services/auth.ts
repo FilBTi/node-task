@@ -2,7 +2,6 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 
 import { unauthorized } from './http-error.ts';
 
-
 function allowedTokens(): string[] {
   return (process.env['API_TOKENS'] ?? '')
     .split(',')
@@ -13,7 +12,6 @@ function allowedTokens(): string[] {
 function digest(value: string): Buffer {
   return createHash('sha256').update(value, 'utf8').digest();
 }
-
 
 export function authenticate(header: unknown): string {
   if (typeof header !== 'string') {

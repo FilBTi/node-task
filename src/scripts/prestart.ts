@@ -5,6 +5,8 @@ prestart — проверка конфигурации перед запуско
 площадки или базы не должно мешать приложению подняться и сообщить,
 что именно сломано. Проверяет только то, без чего сервер бесполезен.
 */
+import 'dotenv/config';
+
 import { getAuthor } from '../services/author-service.ts';
 
 const problems: string[] = [];

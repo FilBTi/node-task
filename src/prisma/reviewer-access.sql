@@ -27,8 +27,5 @@ ALTER ROLE task_reviewer
 REVOKE ALL ON SCHEMA public FROM task_reviewer;
 GRANT USAGE ON SCHEMA public TO task_reviewer;
 
+-- Только DML: владельцем таблицы остаётся основная роль, DROP/ALTER недоступны.
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public."Task" TO task_reviewer;
-
--- Стоит вызвать повторно, если таблица пересоздавалась.
-ALTER DEFAULT PRIVILEGES IN SCHEMA public
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO task_reviewer;
